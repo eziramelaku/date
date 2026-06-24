@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A cute interactive date request flow with playful animations."
+    />
+    <title>Will you go on a date with me?</title>
+    <style>
+      :root {
+        --ink: #5b2343;
+        --muted: #94627f;
+        --pink: #ff6fa8;
+        --pink-deep: #db3f7d;
+        --pink-soft: #ffd9e8;
+        --rose: #fff5f9;
+        --lavender: #eadcff;
+        --violet: #a779ff;
+        --green: #2fbf8f;
+        --red: #f05268;
+        --white: rgba(255, 255, 255, 0.86);
+        --shadow: 0 24px 70px rgba(219, 63, 125, 0.2);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100svh;
+        margin: 0;
+        overflow-x: hidden;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.92), transparent 26rem),
+          radial-gradient(circle at 86% 12%, rgba(234, 220, 255, 0.88), transparent 24rem),
+          radial-gradient(circle at 50% 100%, rgba(255, 196, 218, 0.88), transparent 30rem),
+          linear-gradient(135deg, #ffe1ee 0%, #fff8fb 48%, #eadcff 100%);
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+        background-image:
+          radial-gradient(circle, rgba(255, 111, 168, 0.2) 1px, transparent 1.8px),
+          radial-gradient(circle, rgba(167, 121, 255, 0.16) 1px, transparent 1.6px);
+        background-position:
+          0 0,
+          18px 22px;
+        background-size:
+          42px 42px,
+          54px 54px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .app {
+        position: relative;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+      }
+
+      .page {
+        display: none;
+        width: min(100%, 680px);
+        padding: 22px;
+        animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      #page-question {
+        width: 100%;
+        padding: 0;
+      }
+
+      .stage {
+        position: relative;
+        overflow: hidden;
+        min-height: min(760px, calc(100svh - 44px));
+        padding: clamp(28px, 6vw, 56px);
+        border: 1px solid rgba(255, 255, 255, 0.76);
+        border-radius: 28px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(255, 245, 249, 0.66));
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .stage-question {
+        width: 100%;
+        min-height: 100svh;
+        padding: clamp(28px, 7vw, 72px);
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+
+      .stage-question .center {
+        min-height: calc(100svh - clamp(56px, 14vw, 144px));
+      }
+
+      .stage::before,
+      .stage::after {
+        position: absolute;
+        pointer-events: none;
+        content: "♡";
+        font-family: Georgia, serif;
+        line-height: 1;
+        color: rgba(255, 111, 168, 0.13);
+      }
+
+      .stage::before {
+        top: -44px;
+        right: 18px;
+        font-size: 12rem;
+        transform: rotate(18deg);
+      }
+
+      .stage::after {
+        bottom: -72px;
+        left: -12px;
+        font-size: 14rem;
+        transform: rotate(-14deg);
+      }
+
+      .center {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: calc(min(760px, calc(100svh - 44px)) - clamp(56px, 12vw, 112px));
+        align-content: center;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .kicker {
+        margin: 0 0 18px;
+        color: var(--pink-deep);
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        max-width: 11ch;
+        margin: 0;
+        color: var(--ink);
+        font-family:
+          Georgia, "Times New Roman", ui-serif, serif;
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        font-size: clamp(3rem, 13vw, 6.6rem);
+      }
+
+      h2 {
+        font-size: clamp(2.4rem, 10vw, 5.2rem);
+      }
+
+      .gradient-text {
+        background: linear-gradient(90deg, var(--pink-deep), var(--violet));
+        background-clip: text;
+        color: transparent;
+        -webkit-background-clip: text;
+      }
+
+      .note {
+        max-width: 34rem;
+        margin: 20px 0 0;
+        color: var(--muted);
+        font-size: clamp(1rem, 3vw, 1.18rem);
+        line-height: 1.6;
+      }
+
+      .button-row {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 124px;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 34px;
+      }
+
+      .btn {
+        position: relative;
+        z-index: 2;
+        min-width: 132px;
+        min-height: 56px;
+        padding: 16px 26px;
+        border: 0;
+        border-radius: 999px;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 900;
+        letter-spacing: 0;
+        box-shadow: 0 14px 30px rgba(219, 63, 125, 0.24);
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          filter 180ms ease;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 18px 42px rgba(219, 63, 125, 0.3);
+        outline: none;
+      }
+
+      .btn:active {
+        transform: translateY(0) scale(0.97);
+      }
+
+      .btn-yes {
+        background: linear-gradient(135deg, var(--green), var(--pink));
+      }
+
+      .btn-no {
+        background: linear-gradient(135deg, var(--red), #ff8d98);
+      }
+
+      .btn-main {
+        background: linear-gradient(135deg, var(--violet), var(--pink));
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        filter: grayscale(0.32) opacity(0.72);
+        transform: none;
+      }
+
+      .emoji-line {
+        display: flex;
+        justify-content: center;
+        gap: clamp(10px, 3vw, 24px);
+        margin: 34px 0 10px;
+        font-size: clamp(3rem, 13vw, 6rem);
+      }
+
+      .emoji-line span {
+        display: inline-block;
+        animation: bounce 1.1s ease-in-out infinite;
+        filter: drop-shadow(0 14px 22px rgba(219, 63, 125, 0.18));
+      }
+
+      .emoji-line span:nth-child(2) {
+        animation-delay: 140ms;
+      }
+
+      .emoji-line span:nth-child(3) {
+        animation-delay: 280ms;
+      }
+
+      .form-panel {
+        width: 100%;
+        margin-top: 28px;
+        padding: clamp(18px, 4vw, 28px);
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 16px 36px rgba(167, 121, 255, 0.14);
+      }
+
+      .fields {
+        display: grid;
+        gap: 14px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        text-align: left;
+      }
+
+      label,
+      .section-label {
+        color: #7d3e66;
+        font-size: 0.96rem;
+        font-weight: 900;
+      }
+
+      input[type="date"],
+      input[type="time"] {
+        width: 100%;
+        min-height: 54px;
+        padding: 0 14px;
+        border: 2px solid var(--pink-soft);
+        border-radius: 14px;
+        color: var(--ink);
+        background: #fff;
+        color-scheme: light;
+        outline: none;
+        transition:
+          border-color 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      input[type="date"]:focus,
+      input[type="time"]:focus {
+        border-color: var(--pink);
+        box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.18);
+      }
+
+      .food-title {
+        margin-top: 26px;
+        text-align: left;
+      }
+
+      .foods {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 14px 0 28px;
+      }
+
+      .food {
+        position: relative;
+        display: grid;
+        min-height: 112px;
+        place-items: center;
+        gap: 8px;
+        padding: 14px 10px;
+        border: 2px solid var(--pink-soft);
+        border-radius: 18px;
+        color: #7d3e66;
+        background: rgba(255, 255, 255, 0.82);
+        cursor: pointer;
+        font-weight: 900;
+        text-align: center;
+        transition:
+          border-color 180ms ease,
+          background 180ms ease,
+          color 180ms ease,
+          transform 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      .food input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .food-icon {
+        display: block;
+        font-size: 2.2rem;
+        line-height: 1;
+      }
+
+      .food:hover,
+      .food:has(input:focus-visible) {
+        border-color: var(--pink);
+        box-shadow: 0 12px 28px rgba(219, 63, 125, 0.16);
+        transform: translateY(-2px);
+      }
+
+      .food.selected {
+        border-color: transparent;
+        color: #fff;
+        background: linear-gradient(135deg, var(--pink), var(--violet));
+        box-shadow: 0 16px 32px rgba(167, 121, 255, 0.22);
+      }
+
+      .validation {
+        min-height: 1.4em;
+        margin: -12px 0 14px;
+        color: var(--pink-deep);
+        font-size: 0.96rem;
+        font-weight: 800;
+      }
+
+      .summary-card {
+        width: 100%;
+        margin-top: 28px;
+        padding: clamp(20px, 5vw, 32px);
+        border: 1px solid rgba(255, 255, 255, 0.86);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.76);
+        box-shadow: 0 18px 42px rgba(219, 63, 125, 0.17);
+        text-align: left;
+      }
+
+      .summary-card p {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(255, 111, 168, 0.18);
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .summary-card p:last-child {
+        border-bottom: 0;
+      }
+
+      .summary-card strong {
+        color: var(--pink-deep);
+      }
+
+      .final-copy {
+        max-width: 32rem;
+        margin: 22px 0 0;
+        color: #7d3e66;
+        font-size: clamp(1.08rem, 3vw, 1.3rem);
+        font-weight: 750;
+        line-height: 1.55;
+      }
+
+      .floater,
+      .sparkle,
+      .pop-heart {
+        position: fixed;
+        z-index: 20;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .floater {
+        bottom: -48px;
+        animation: float-up linear forwards;
+        font-size: 1.45rem;
+      }
+
+      .sparkle {
+        animation: sparkle-pop 900ms ease-out forwards;
+        font-size: 1.35rem;
+      }
+
+      .pop-heart {
+        animation: heart-pop 760ms ease-out forwards;
+        font-size: 1.5rem;
+      }
+
+      @keyframes page-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-4deg);
+        }
+        50% {
+          transform: translateY(-18px) rotate(5deg);
+        }
+      }
+
+      @keyframes float-up {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8);
+        }
+        12% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--drift), -112vh, 0) rotate(360deg) scale(1.22);
+        }
+      }
+
+      @keyframes sparkle-pop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+        }
+        35% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.7) rotate(180deg);
+        }
+      }
+
+      @keyframes heart-pop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.2);
+        }
+        28% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.5);
+        }
+      }
+
+      @media (min-width: 620px) {
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .foods {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page {
+          padding: 12px;
+        }
+
+        .stage {
+          min-height: calc(100svh - 24px);
+          border-radius: 22px;
+        }
+
+        .stage-question {
+          min-height: 100svh;
+          border-radius: 0;
+        }
+
+        .center {
+          min-height: calc(100svh - 80px);
+        }
+
+        .button-row {
+          min-height: 150px;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+
+        .btn {
+          min-width: 120px;
+          min-height: 54px;
+          padding: 14px 22px;
+        }
+
+        .summary-card p {
+          display: grid;
+          gap: 4px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-live="polite">
+      <section class="page active" id="page-question" data-page="question">
+        <div class="stage stage-question">
+          <div class="center">
+            <p class="kicker">A very serious question</p>
+            <h1>Will you go on a <span class="gradient-text">date</span> with me?</h1>
+            <div class="button-row" id="questionButtons">
+              <button class="btn btn-yes" id="yesButton" type="button">YES</button>
+              <button class="btn btn-no" id="noButton" type="button" aria-label="No, but it dodges away">
+                NO
+              </button>
+            </div>
+            <p class="note">Choose carefully. One button is emotionally available.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-surprise" data-page="surprise">
+        <div class="stage">
+          <div class="center">
+            <p class="kicker">Hold on</p>
+            <h2>WAIT YOU ACTUALLY SAID YES??</h2>
+            <div class="emoji-line" aria-hidden="true">
+              <span>🎉</span>
+              <span>😱</span>
+              <span>❤️</span>
+            </div>
+            <button class="btn btn-main" id="sureButton" type="button">Okay sure!</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-planning" data-page="planning">
+        <div class="stage">
+          <div class="center">
+            <p class="kicker">Date logistics</p>
+            <h2>So....when are you free?</h2>
+            <form class="form-panel" id="dateForm" novalidate>
+              <div class="fields">
+                <div class="field">
+                  <label for="dateInput">📅 Pick a date</label>
+                  <input id="dateInput" name="date" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="timeInput">⏰ Pick a time</label>
+                  <input id="timeInput" name="time" type="time" required />
+                </div>
+              </div>
+
+              <div class="food-title">
+                <p class="section-label">What are we feeling?</p>
+              </div>
+              <div class="foods" id="foods" role="radiogroup" aria-label="Food choices">
+                <label class="food">
+                  <input type="radio" name="food" value="Pizza" required />
+                  <span class="food-icon" aria-hidden="true">🍕</span>
+                  <span>Pizza</span>
+                </label>
+                <label class="food">
+                  <input type="radio" name="food" value="Burgers" required />
+                  <span class="food-icon" aria-hidden="true">🍔</span>
+                  <span>Burgers</span>
+                </label>
+                <label class="food">
+                  <input type="radio" name="food" value="Sushi" required />
+                  <span class="food-icon" aria-hidden="true">🍣</span>
+                  <span>Sushi</span>
+                </label>
+                <label class="food">
+                  <input type="radio" name="food" value="Tacos" required />
+                  <span class="food-icon" aria-hidden="true">🌮</span>
+                  <span>Tacos</span>
+                </label>
+                <label class="food">
+                  <input type="radio" name="food" value="Pasta" required />
+                  <span class="food-icon" aria-hidden="true">🍝</span>
+                  <span>Pasta</span>
+                </label>
+                <label class="food">
+                  <input type="radio" name="food" value="Salad" required />
+                  <span class="food-icon" aria-hidden="true">🥗</span>
+                  <span>Salad</span>
+                </label>
+              </div>
+
+              <p class="validation" id="validationMessage" aria-live="assertive"></p>
+              <button class="btn btn-main" type="submit">Let's do this!</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-final" data-page="final">
+        <div class="stage">
+          <div class="center">
+            <p class="kicker">It is official</p>
+            <h2>Glad you didn't say no.</h2>
+            <p class="final-copy">Be ready by 6, I'm coming to get you ❤️</p>
+            <div class="summary-card" id="summaryCard"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const pages = {
+        question: document.querySelector("#page-question"),
+        surprise: document.querySelector("#page-surprise"),
+        planning: document.querySelector("#page-planning"),
+        final: document.querySelector("#page-final"),
+      };
+
+      const yesButton = document.querySelector("#yesButton");
+      const noButton = document.querySelector("#noButton");
+      const sureButton = document.querySelector("#sureButton");
+      const dateForm = document.querySelector("#dateForm");
+      const dateInput = document.querySelector("#dateInput");
+      const timeInput = document.querySelector("#timeInput");
+      const foods = document.querySelector("#foods");
+      const summaryCard = document.querySelector("#summaryCard");
+      const validationMessage = document.querySelector("#validationMessage");
+      let heartRainId = 0;
+      let audioContext;
+
+      dateInput.min = new Date().toISOString().split("T")[0];
+
+      function showPage(name) {
+        Object.values(pages).forEach((page) => page.classList.remove("active"));
+        pages[name].classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (name === "final") {
+          startHeartRain();
+        }
+      }
+
+      function playChime(frequency = 660) {
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.05, audioContext.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.2);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + 0.22);
+        } catch {
+          // Sound is optional; visual feedback still carries the interaction.
+        }
+      }
+
+      function dodgeNoButton() {
+        if (!pages.question.classList.contains("active")) return;
+
+        const padding = 14;
+        const width = noButton.offsetWidth;
+        const height = noButton.offsetHeight;
+        const maxX = Math.max(padding, window.innerWidth - width - padding);
+        const maxY = Math.max(padding, window.innerHeight - height - padding);
+        const x = padding + Math.random() * (maxX - padding);
+        const y = padding + Math.random() * (maxY - padding);
+
+        noButton.style.position = "fixed";
+        noButton.style.left = `${x}px`;
+        noButton.style.top = `${y}px`;
+      }
+
+      function handleNearNoButton(event) {
+        if (!pages.question.classList.contains("active")) return;
+
+        const rect = noButton.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const distance = Math.hypot(event.clientX - centerX, event.clientY - centerY);
+
+        if (distance < 118) {
+          dodgeNoButton();
+        }
+      }
+
+      function spawnFloater(symbol = "💕") {
+        const floater = document.createElement("span");
+        floater.className = "floater";
+        floater.textContent = symbol;
+        floater.style.left = `${Math.random() * 100}vw`;
+        floater.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
+        floater.style.animationDuration = `${4 + Math.random() * 3.5}s`;
+        document.body.appendChild(floater);
+        window.setTimeout(() => floater.remove(), 8200);
+      }
+
+      function burstHearts(x, y, count = 16) {
+        const symbols = ["💕", "💖", "❤️", "💗", "✨"];
+        for (let index = 0; index < count; index += 1) {
+          window.setTimeout(() => {
+            const heart = document.createElement("span");
+            heart.className = "pop-heart";
+            heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            heart.style.left = `${x}px`;
+            heart.style.top = `${y}px`;
+            heart.style.setProperty("--x", `${Math.random() * 260 - 130}px`);
+            heart.style.setProperty("--y", `${Math.random() * -190 - 28}px`);
+            document.body.appendChild(heart);
+            window.setTimeout(() => heart.remove(), 900);
+          }, index * 28);
+        }
+      }
+
+      function sparkleAtElement(element) {
+        const rect = element.getBoundingClientRect();
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.textContent = "✨";
+        sparkle.style.left = `${rect.left + rect.width / 2}px`;
+        sparkle.style.top = `${rect.top + rect.height / 2}px`;
+        document.body.appendChild(sparkle);
+        window.setTimeout(() => sparkle.remove(), 1000);
+      }
+
+      function startHeartRain() {
+        if (heartRainId) return;
+        heartRainId = window.setInterval(() => {
+          const symbols = ["💕", "💖", "❤️", "💗", "💝", "✨"];
+          spawnFloater(symbols[Math.floor(Math.random() * symbols.length)]);
+        }, 360);
+      }
+
+      function formatDate(value) {
+        const [year, month, day] = value.split("-").map(Number);
+        return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+
+      function formatTime(value) {
+        const [hour, minute] = value.split(":").map(Number);
+        const date = new Date();
+        date.setHours(hour, minute, 0, 0);
+        return date.toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      }
+
+      function setSelectedFood(input) {
+        document.querySelectorAll(".food").forEach((food) => food.classList.remove("selected"));
+        input.closest(".food").classList.add("selected");
+      }
+
+      noButton.addEventListener("pointerover", dodgeNoButton);
+      noButton.addEventListener("pointermove", dodgeNoButton);
+      noButton.addEventListener("focus", dodgeNoButton);
+      noButton.addEventListener("touchstart", dodgeNoButton, { passive: true });
+      noButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        dodgeNoButton();
+      });
+      document.addEventListener("pointermove", handleNearNoButton);
+
+      yesButton.addEventListener("click", (event) => {
+        playChime(784);
+        burstHearts(event.clientX, event.clientY, 24);
+        window.setTimeout(() => showPage("surprise"), 430);
+      });
+
+      sureButton.addEventListener("click", (event) => {
+        playChime(880);
+        burstHearts(event.clientX, event.clientY, 12);
+        showPage("planning");
+      });
+
+      foods.addEventListener("change", (event) => {
+        if (event.target.matches('input[name="food"]')) {
+          setSelectedFood(event.target);
+          sparkleAtElement(event.target.closest(".food"));
+          validationMessage.textContent = "";
+          playChime(620);
+        }
+      });
+
+      foods.addEventListener("click", (event) => {
+        const food = event.target.closest(".food");
+        if (food) {
+          sparkleAtElement(food);
+        }
+      });
+
+      dateForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const food = new FormData(dateForm).get("food");
+        validationMessage.textContent = "";
+
+        if (!dateInput.value || !timeInput.value) {
+          validationMessage.textContent = "Pick a date and time first 💕";
+          return;
+        }
+
+        if (!food) {
+          validationMessage.textContent = "Pick something yummy first 🍕";
+          return;
+        }
+
+        summaryCard.innerHTML = `
+          <p><strong>📅 Date</strong><span>${formatDate(dateInput.value)}</span></p>
+          <p><strong>⏰ Time</strong><span>${formatTime(timeInput.value)}</span></p>
+          <p><strong>🍽️ Food</strong><span>${food}</span></p>
+        `;
+
+        playChime(988);
+        showPage("final");
+      });
+    </script>
+  </body>
+</html>

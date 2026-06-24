@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Will you go on a date with me? 💕</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #ffe0ec 0%, #fff5f8 50%, #e8d8ff 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    color: #5a2a4a;
+    padding: 20px;
+  }
+  .page {
+    display: none;
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+    animation: fadeIn 0.6s ease;
+  }
+  .page.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 2rem;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #ff6fa3, #b07cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h2 {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    margin-bottom: 1.5rem;
+    color: #d23c77;
+  }
+  p { font-size: 1.1rem; margin-bottom: 1rem; }
+
+  .btn {
+    border: none;
+    padding: 16px 36px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 8px;
+    color: white;
+    box-shadow: 0 6px 20px rgba(255,111,163,0.35);
+  }
+  .btn:hover { transform: translateY(-3px) scale(1.05); }
+  .btn:active { transform: scale(0.97); }
+  .btn-yes { background: linear-gradient(135deg, #ff6fa3, #ff9ec7); }
+  .btn-no  { background: linear-gradient(135deg, #ff5e5e, #ff8a8a); position: relative; }
+  .btn-primary { background: linear-gradient(135deg, #b07cff, #ff6fa3); }
+
+  #page1 .buttons { position: relative; height: 120px; display: flex; justify-content: center; align-items: center; gap: 20px; }
+
+  .emoji-burst { font-size: 3rem; margin: 1.5rem 0; }
+  .emoji-burst span { display: inline-block; animation: bounce 1.2s infinite; }
+  .emoji-burst span:nth-child(2) { animation-delay: 0.2s; }
+  .emoji-burst span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  .card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 28px;
+    margin: 16px 0;
+    box-shadow: 0 10px 30px rgba(176,124,255,0.15);
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+
+  .field { margin: 14px 0; text-align: left; }
+  .field label { display: block; margin-bottom: 6px; font-weight: 600; color: #8a4a78; }
+  .field input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #ffd1e3;
+    border-radius: 12px;
+    font-size: 1rem;
+    background: white;
+    color: #5a2a4a;
+  }
+  .field input:focus { outline: none; border-color: #ff6fa3; }
+
+  .foods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+  }
+  .food {
+    background: white;
+    border: 2px solid #ffd1e3;
+    border-radius: 16px;
+    padding: 16px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    color: #8a4a78;
+    user-select: none;
+  }
+  .food .em { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .food:hover { transform: translateY(-3px); border-color: #ff6fa3; }
+  .food.selected {
+    background: linear-gradient(135deg, #ff6fa3, #b07cff);
+    color: white;
+    border-color: transparent;
+    transform: scale(1.05);
+  }
+
+  .summary { text-align: left; font-size: 1.05rem; line-height: 1.8; }
+  .summary strong { color: #d23c77; }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed;
+    bottom: -40px;
+    font-size: 1.6rem;
+    pointer-events: none;
+    animation: float 6s linear forwards;
+    z-index: 1;
+  }
+  @keyframes float {
+    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.2rem;
+    animation: sparkle 2s ease-out forwards;
+  }
+  @keyframes sparkle {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .btn { padding: 14px 28px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Page 1 -->
+<section id="page1" class="page active">
+  <h1>Will you go on a date with me?</h1>
+  <div class="buttons">
+    <button class="btn btn-yes" id="yesBtn">YES 💕</button>
+    <button class="btn btn-no" id="noBtn">NO</button>
+  </div>
+  <p style="margin-top:2rem; color:#a06a8a; font-size:0.95rem;">(choose wisely 👀)</p>
+</section>
+
+<!-- Page 2 -->
+<section id="page2" class="page">
+  <h1>WAIT YOU ACTUALLY SAID YES??</h1>
+  <div class="emoji-burst">
+    <span>🎉</span><span>😱</span><span>❤️</span>
+  </div>
+  <button class="btn btn-primary" onclick="showPage(3)">Okay sure!</button>
+</section>
+
+<!-- Page 3 -->
+<section id="page3" class="page">
+  <h2>So....when are you free?</h2>
+  <div class="card">
+    <div class="field">
+      <label for="dateInput">📅 Pick a date</label>
+      <input type="date" id="dateInput" />
+    </div>
+    <div class="field">
+      <label for="timeInput">⏰ Pick a time</label>
+      <input type="time" id="timeInput" />
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="goToFood()">Next ✨</button>
+</section>
+
+<!-- Page 3b: Food -->
+<section id="page3b" class="page">
+  <h2>What are we feeling?</h2>
+  <div class="foods" id="foods">
+    <div class="food" data-food="Pizza"><span class="em">🍕</span>Pizza</div>
+    <div class="food" data-food="Burgers"><span class="em">🍔</span>Burgers</div>
+    <div class="food" data-food="Sushi"><span class="em">🍣</span>Sushi</div>
+    <div class="food" data-food="Tacos"><span class="em">🌮</span>Tacos</div>
+    <div class="food" data-food="Pasta"><span class="em">🍝</span>Pasta</div>
+    <div class="food" data-food="Salad"><span class="em">🥗</span>Salad</div>
+  </div>
+
+  <button class="btn btn-primary" onclick="finishPlanning()">Let's do this! ✨</button>
+</section>
+
+<!-- Page 4 -->
+<section id="page4" class="page">
+  <h1>Glad you didn't say no 💕</h1>
+  <p style="font-size:1.2rem; margin-bottom:1.5rem;">Be ready by 6, I'm coming to get you ❤️</p>
+  <div class="card summary" id="summary"></div>
+  <p style="margin-top:1.5rem; font-size:1.1rem;">Can't wait 🥰</p>
+</section>
+
+<script>
+  // --- Page navigation ---
+  function showPage(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + n).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToFood() {
+    const date = document.getElementById('dateInput').value;
+    const time = document.getElementById('timeInput').value;
+    if (!date || !time) { alert('Pick a date and time first 💕'); return; }
+    showPage('3b');
+  }
+
+  // --- NO button dodging ---
+  const noBtn = document.getElementById('noBtn');
+  function dodge() {
+    const pad = 20;
+    const maxX = window.innerWidth  - noBtn.offsetWidth  - pad;
+    const maxY = window.innerHeight - noBtn.offsetHeight - pad;
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = x + 'px';
+    noBtn.style.top  = y + 'px';
+  }
+  noBtn.addEventListener('mouseover', dodge);
+  noBtn.addEventListener('mousemove', dodge);
+  noBtn.addEventListener('touchstart', dodge, { passive: true });
+  noBtn.addEventListener('click', e => e.preventDefault());
+
+  // --- YES button ---
+  document.getElementById('yesBtn').addEventListener('click', () => {
+    burstHearts(20);
+    setTimeout(() => showPage(2), 400);
+  });
+
+  // --- Food selection ---
+  let selectedFood = null;
+  document.querySelectorAll('.food').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.food').forEach(f => f.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedFood = el.dataset.food;
+      spawnSparkle(el);
+    });
+  });
+
+  // --- Finish planning ---
+  function finishPlanning() {
+    const date = document.getElementById('dateInput').value;
+    const time = document.getElementById('timeInput').value;
+    if (!selectedFood) { alert('Pick something yummy 🍕'); return; }
+
+    const niceDate = new Date(date + 'T' + time).toLocaleDateString(undefined,
+      { weekday: 'long', month: 'long', day: 'numeric' });
+    document.getElementById('summary').innerHTML = `
+      <p>📅 <strong>Date:</strong> ${niceDate}</p>
+      <p>⏰ <strong>Time:</strong> ${time}</p>
+      <p>🍽️ <strong>Vibe:</strong> ${selectedFood}</p>
+    `;
+    showPage(4);
+    startHeartRain();
+  }
+
+  // --- Hearts & sparkles ---
+  function burstHearts(n) {
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => spawnHeart(), i * 60);
+    }
+  }
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['💕','💖','❤️','💗','💝'][Math.floor(Math.random()*5)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (4 + Math.random()*4) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 9000);
+  }
+  function spawnSparkle(target) {
+    const r = target.getBoundingClientRect();
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = '✨';
+    s.style.left = (r.left + r.width/2) + 'px';
+    s.style.top  = (r.top  + r.height/2) + 'px';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2000);
+  }
+  let rainTimer;
+  function startHeartRain() {
+    if (rainTimer) return;
+    rainTimer = setInterval(spawnHeart, 350);
+  }
+</script>
+</body>
+</html>
