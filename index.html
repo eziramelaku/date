@@ -83,8 +83,8 @@
 
       .page {
         display: none;
-        width: min(100%, 680px);
-        padding: 22px;
+        width: 100%;
+        padding: 0;
         animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
       }
 
@@ -92,24 +92,9 @@
         display: block;
       }
 
-      #page-question {
-        width: 100%;
-        padding: 0;
-      }
-
       .stage {
         position: relative;
         overflow: hidden;
-        min-height: min(760px, calc(100svh - 44px));
-        padding: clamp(28px, 6vw, 56px);
-        border: 1px solid rgba(255, 255, 255, 0.76);
-        border-radius: 28px;
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(255, 245, 249, 0.66));
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(18px);
-      }
-
-      .stage-question {
         width: 100%;
         min-height: 100svh;
         padding: clamp(28px, 7vw, 72px);
@@ -120,7 +105,7 @@
         backdrop-filter: none;
       }
 
-      .stage-question .center {
+      .stage .center {
         min-height: calc(100svh - clamp(56px, 14vw, 144px));
       }
 
@@ -152,7 +137,9 @@
         position: relative;
         z-index: 1;
         display: grid;
-        min-height: calc(min(760px, calc(100svh - 44px)) - clamp(56px, 12vw, 112px));
+        width: min(100%, 720px);
+        margin: 0 auto;
+        min-height: calc(100svh - clamp(56px, 14vw, 144px));
         align-content: center;
         justify-items: center;
         text-align: center;
@@ -286,11 +273,11 @@
       .form-panel {
         width: 100%;
         margin-top: 28px;
-        padding: clamp(18px, 4vw, 28px);
-        border: 1px solid rgba(255, 255, 255, 0.82);
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.7);
-        box-shadow: 0 16px 36px rgba(167, 121, 255, 0.14);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
       }
 
       .fields {
@@ -405,11 +392,11 @@
       .summary-card {
         width: 100%;
         margin-top: 28px;
-        padding: clamp(20px, 5vw, 32px);
-        border: 1px solid rgba(255, 255, 255, 0.86);
-        border-radius: 22px;
-        background: rgba(255, 255, 255, 0.76);
-        box-shadow: 0 18px 42px rgba(219, 63, 125, 0.17);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
         text-align: left;
       }
 
@@ -540,16 +527,7 @@
       }
 
       @media (max-width: 480px) {
-        .page {
-          padding: 12px;
-        }
-
         .stage {
-          min-height: calc(100svh - 24px);
-          border-radius: 22px;
-        }
-
-        .stage-question {
           min-height: 100svh;
           border-radius: 0;
         }
@@ -591,7 +569,7 @@
   <body>
     <main class="app" aria-live="polite">
       <section class="page active" id="page-question" data-page="question">
-        <div class="stage stage-question">
+        <div class="stage">
           <div class="center">
             <p class="kicker">A very serious question</p>
             <h1>Will you go on a <span class="gradient-text">date</span> with me?</h1>
@@ -638,8 +616,21 @@
                 </div>
               </div>
 
+              <p class="validation" id="dateValidationMessage" aria-live="assertive"></p>
+              <button class="btn btn-main" type="submit">Next ✨</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-food" data-page="food">
+        <div class="stage">
+          <div class="center">
+            <p class="kicker">The important part</p>
+            <h2>What are we feeling?</h2>
+            <form class="form-panel" id="foodForm" novalidate>
               <div class="food-title">
-                <p class="section-label">What are we feeling?</p>
+                <p class="section-label">Choose dinner</p>
               </div>
               <div class="foods" id="foods" role="radiogroup" aria-label="Food choices">
                 <label class="food">
@@ -674,8 +665,8 @@
                 </label>
               </div>
 
-              <p class="validation" id="validationMessage" aria-live="assertive"></p>
-              <button class="btn btn-main" type="submit">Let's do this!</button>
+              <p class="validation" id="foodValidationMessage" aria-live="assertive"></p>
+              <button class="btn btn-main" id="finishButton" type="submit">Let's do this!</button>
             </form>
           </div>
         </div>
@@ -698,6 +689,7 @@
         question: document.querySelector("#page-question"),
         surprise: document.querySelector("#page-surprise"),
         planning: document.querySelector("#page-planning"),
+        food: document.querySelector("#page-food"),
         final: document.querySelector("#page-final"),
       };
 
@@ -705,11 +697,15 @@
       const noButton = document.querySelector("#noButton");
       const sureButton = document.querySelector("#sureButton");
       const dateForm = document.querySelector("#dateForm");
+      const foodForm = document.querySelector("#foodForm");
       const dateInput = document.querySelector("#dateInput");
       const timeInput = document.querySelector("#timeInput");
       const foods = document.querySelector("#foods");
       const summaryCard = document.querySelector("#summaryCard");
-      const validationMessage = document.querySelector("#validationMessage");
+      const dateValidationMessage = document.querySelector("#dateValidationMessage");
+      const foodValidationMessage = document.querySelector("#foodValidationMessage");
+      const finishButton = document.querySelector("#finishButton");
+      const choicesEndpoint = "https://664db983ede9a2b5565497ee.mockapi.io/user";
       let heartRainId = 0;
       let audioContext;
 
@@ -845,6 +841,22 @@
         input.closest(".food").classList.add("selected");
       }
 
+      async function sendChoices(payload) {
+        const response = await fetch(choicesEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        return response.json();
+      }
+
       noButton.addEventListener("pointerover", dodgeNoButton);
       noButton.addEventListener("pointermove", dodgeNoButton);
       noButton.addEventListener("focus", dodgeNoButton);
@@ -871,7 +883,7 @@
         if (event.target.matches('input[name="food"]')) {
           setSelectedFood(event.target);
           sparkleAtElement(event.target.closest(".food"));
-          validationMessage.textContent = "";
+          foodValidationMessage.textContent = "";
           playChime(620);
         }
       });
@@ -886,23 +898,53 @@
       dateForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
-        const food = new FormData(dateForm).get("food");
-        validationMessage.textContent = "";
+        dateValidationMessage.textContent = "";
 
         if (!dateInput.value || !timeInput.value) {
-          validationMessage.textContent = "Pick a date and time first 💕";
+          dateValidationMessage.textContent = "Pick a date and time first 💕";
           return;
         }
 
+        playChime(760);
+        showPage("food");
+      });
+
+      foodForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const food = new FormData(foodForm).get("food");
+        foodValidationMessage.textContent = "";
+
         if (!food) {
-          validationMessage.textContent = "Pick something yummy first 🍕";
+          foodValidationMessage.textContent = "Pick something yummy first 🍕";
+          return;
+        }
+
+        const choices = {
+          date: dateInput.value,
+          time: timeInput.value,
+          food,
+          formattedDate: formatDate(dateInput.value),
+          formattedTime: formatTime(timeInput.value),
+          createdAt: new Date().toISOString(),
+        };
+
+        finishButton.disabled = true;
+        finishButton.textContent = "Sending...";
+
+        try {
+          await sendChoices(choices);
+        } catch (error) {
+          foodValidationMessage.textContent = "I couldn't save that yet. Try again 💕";
+          finishButton.disabled = false;
+          finishButton.textContent = "Let's do this!";
           return;
         }
 
         summaryCard.innerHTML = `
-          <p><strong>📅 Date</strong><span>${formatDate(dateInput.value)}</span></p>
-          <p><strong>⏰ Time</strong><span>${formatTime(timeInput.value)}</span></p>
-          <p><strong>🍽️ Food</strong><span>${food}</span></p>
+          <p><strong>📅 Date</strong><span>${choices.formattedDate}</span></p>
+          <p><strong>⏰ Time</strong><span>${choices.formattedTime}</span></p>
+          <p><strong>🍽️ Food</strong><span>${choices.food}</span></p>
         `;
 
         playChime(988);
