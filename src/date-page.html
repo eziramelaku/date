@@ -208,7 +208,18 @@
     <div class="food" data-food="Salad"><span class="em">🥗</span>Salad</div>
   </div>
 
-  <button class="btn btn-primary" onclick="finishPlanning()">Let's do this! ✨</button>
+  <div class="card">
+    <div class="field">
+      <label for="phoneInput">📱 Her phone number</label>
+      <input type="tel" id="phoneInput" autocomplete="tel" />
+    </div>
+    <div class="field">
+      <label for="telegramInput">💬 Her Telegram username</label>
+      <input type="text" id="telegramInput" autocomplete="username" placeholder="@username" />
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="finishButton" onclick="finishPlanning()">Let's do this! ✨</button>
 </section>
 
 <!-- Page 4 -->
@@ -221,6 +232,8 @@
 
 <script>
   // --- Page navigation ---
+  const choicesEndpoint = 'https://664db983ede9a2b5565497ee.mockapi.io/user';
+
   function showPage(n) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page' + n).classList.add('active');
@@ -269,20 +282,73 @@
   });
 
   // --- Finish planning ---
-  function finishPlanning() {
+  async function finishPlanning() {
     const date = document.getElementById('dateInput').value;
     const time = document.getElementById('timeInput').value;
+    const phoneNumber = document.getElementById('phoneInput').value.trim();
+    const telegramUsername = document.getElementById('telegramInput').value.trim();
+    const finishButton = document.getElementById('finishButton');
+
     if (!selectedFood) { alert('Pick something yummy 🍕'); return; }
+    if (!phoneNumber || !telegramUsername) {
+      alert('Add her phone number and Telegram username first 💕');
+      return;
+    }
 
     const niceDate = new Date(date + 'T' + time).toLocaleDateString(undefined,
       { weekday: 'long', month: 'long', day: 'numeric' });
+    const choices = {
+      date,
+      time,
+      food: selectedFood,
+      phoneNumber,
+      telegramUsername,
+      formattedDate: niceDate,
+      createdAt: new Date().toISOString(),
+    };
+
+    finishButton.disabled = true;
+    finishButton.textContent = 'Sending...';
+
+    try {
+      const response = await fetch(choicesEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(choices),
+      });
+
+      if (!response.ok) {
+        throw new Error('Request failed with status ' + response.status);
+      }
+    } catch (error) {
+      alert("I couldn't save that yet. Try again 💕");
+      finishButton.disabled = false;
+      finishButton.textContent = "Let's do this! ✨";
+      return;
+    }
+
     document.getElementById('summary').innerHTML = `
-      <p>📅 <strong>Date:</strong> ${niceDate}</p>
-      <p>⏰ <strong>Time:</strong> ${time}</p>
-      <p>🍽️ <strong>Vibe:</strong> ${selectedFood}</p>
+      <p>📅 <strong>Date:</strong> ${escapeHtml(niceDate)}</p>
+      <p>⏰ <strong>Time:</strong> ${escapeHtml(time)}</p>
+      <p>🍽️ <strong>Vibe:</strong> ${escapeHtml(selectedFood)}</p>
+      <p>📱 <strong>Phone:</strong> ${escapeHtml(phoneNumber)}</p>
+      <p>💬 <strong>Telegram:</strong> ${escapeHtml(telegramUsername)}</p>
     `;
     showPage(4);
     startHeartRain();
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => {
+      const entities = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      };
+      return entities[character];
+    });
   }
 
   // --- Hearts & sparkles ---

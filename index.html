@@ -299,7 +299,9 @@
       }
 
       input[type="date"],
-      input[type="time"] {
+      input[type="time"],
+      input[type="tel"],
+      input[type="text"] {
         width: 100%;
         min-height: 54px;
         padding: 0 14px;
@@ -315,7 +317,9 @@
       }
 
       input[type="date"]:focus,
-      input[type="time"]:focus {
+      input[type="time"]:focus,
+      input[type="tel"]:focus,
+      input[type="text"]:focus {
         border-color: var(--pink);
         box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.18);
       }
@@ -330,6 +334,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin: 14px 0 28px;
+      }
+
+      .contact-fields {
+        margin-bottom: 28px;
       }
 
       .food {
@@ -665,6 +673,17 @@
                 </label>
               </div>
 
+              <div class="fields contact-fields">
+                <div class="field">
+                  <label for="phoneInput">📱 Her phone number</label>
+                  <input id="phoneInput" name="phoneNumber" type="tel" autocomplete="tel" required />
+                </div>
+                <div class="field">
+                  <label for="telegramInput">💬 Her Telegram username</label>
+                  <input id="telegramInput" name="telegramUsername" type="text" autocomplete="username" placeholder="@username" required />
+                </div>
+              </div>
+
               <p class="validation" id="foodValidationMessage" aria-live="assertive"></p>
               <button class="btn btn-main" id="finishButton" type="submit">Let's do this!</button>
             </form>
@@ -700,6 +719,8 @@
       const foodForm = document.querySelector("#foodForm");
       const dateInput = document.querySelector("#dateInput");
       const timeInput = document.querySelector("#timeInput");
+      const phoneInput = document.querySelector("#phoneInput");
+      const telegramInput = document.querySelector("#telegramInput");
       const foods = document.querySelector("#foods");
       const summaryCard = document.querySelector("#summaryCard");
       const dateValidationMessage = document.querySelector("#dateValidationMessage");
@@ -836,6 +857,19 @@
         });
       }
 
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => {
+          const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          };
+          return entities[character];
+        });
+      }
+
       function setSelectedFood(input) {
         document.querySelectorAll(".food").forEach((food) => food.classList.remove("selected"));
         input.closest(".food").classList.add("selected");
@@ -920,10 +954,20 @@
           return;
         }
 
+        const phoneNumber = phoneInput.value.trim();
+        const telegramUsername = telegramInput.value.trim();
+
+        if (!phoneNumber || !telegramUsername) {
+          foodValidationMessage.textContent = "Add her phone number and Telegram username first 💕";
+          return;
+        }
+
         const choices = {
           date: dateInput.value,
           time: timeInput.value,
           food,
+          phoneNumber,
+          telegramUsername,
           formattedDate: formatDate(dateInput.value),
           formattedTime: formatTime(timeInput.value),
           createdAt: new Date().toISOString(),
@@ -942,9 +986,11 @@
         }
 
         summaryCard.innerHTML = `
-          <p><strong>📅 Date</strong><span>${choices.formattedDate}</span></p>
-          <p><strong>⏰ Time</strong><span>${choices.formattedTime}</span></p>
-          <p><strong>🍽️ Food</strong><span>${choices.food}</span></p>
+          <p><strong>📅 Date</strong><span>${escapeHtml(choices.formattedDate)}</span></p>
+          <p><strong>⏰ Time</strong><span>${escapeHtml(choices.formattedTime)}</span></p>
+          <p><strong>🍽️ Food</strong><span>${escapeHtml(choices.food)}</span></p>
+          <p><strong>📱 Phone</strong><span>${escapeHtml(choices.phoneNumber)}</span></p>
+          <p><strong>💬 Telegram</strong><span>${escapeHtml(choices.telegramUsername)}</span></p>
         `;
 
         playChime(988);
